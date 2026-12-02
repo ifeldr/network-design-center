@@ -22,7 +22,7 @@ Nothing to configure and no new database tables: the plugin reads what is alread
   tooltip showing the far end, cable label and status. Click a port to open it, click a device to open it.
 - **Rack room** tab on sites and locations: all the racks side by side, grouped by location.
 - **Front panel** card on the device page, with the ports and how many are connected.
-- **Choose the graphics** from the view, remembered for each user:
+- **Choose the graphics** from the view, saved in the user's NetBox preferences (it follows the user on any browser):
   - **NDC**: the simulator drawings described above;
   - **NetBox**: NetBox's own look, with the front and rear images of the device types and role-coloured
     blocks for the types without images, like the native rack elevations;
@@ -68,10 +68,11 @@ Enable it in `configuration.py`:
 PLUGINS = ['netbox_rk']
 ```
 
-Then collect the static files and restart NetBox:
+Then create the plugin table, collect the static files and restart NetBox:
 
 ```bash
 cd /opt/netbox/netbox
+python manage.py migrate
 python manage.py collectstatic --no-input
 sudo systemctl restart netbox netbox-rq
 ```
@@ -95,9 +96,25 @@ The drawing is chosen from the device **role** (and model), then from its compon
 Copper interfaces become RJ45 ports, optical interfaces become SFP cages; virtual, LAG and wireless
 interfaces are skipped. The brand comes from the manufacturer name.
 
-## Configuration
+## Settings from the web
 
-All settings are optional:
+Everything can be set from the NetBox web interface, without touching `configuration.py`:
+
+- **Each user**: *Preferences → Plugins* (graphics, rack unit height, labels, front panel on device pages).
+  The choices made in the view (graphics buttons, zoom, labels) are saved there too.
+- **Defaults for everyone**: *Plugins → NetBox RK → Settings*, for users with the
+  `netbox_rk.view_settings` permission (to read) and `netbox_rk.change_settings` (to edit); superusers have
+  both. Here you also set the drawing by role or model and the depths for the 3D view.
+
+Order of precedence: the user's preferences, then the Settings page, then `PLUGINS_CONFIG` in `configuration.py`.
+
+The view bar has links to both pages.
+
+![Settings page](docs/img/settings.png)
+
+## Configuration file
+
+All settings are optional and can be overridden from the web as described above:
 
 ```python
 PLUGINS_CONFIG = {

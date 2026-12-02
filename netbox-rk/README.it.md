@@ -25,7 +25,7 @@ alimentazione, cavi, prenotazioni).
   clic su un apparato per aprirlo.
 - Scheda **Sala armadi** su siti e location: tutti gli armadi affiancati, raggruppati per location.
 - Riquadro **Frontale** nella pagina del dispositivo, con le porte e quante sono collegate.
-- **Grafica a scelta** dalla vista, ricordata per ogni utente:
+- **Grafica a scelta** dalla vista, salvata nelle preferenze NetBox dell'utente (lo segue su qualsiasi browser):
   - **NDC**: i disegni del simulatore descritti sopra;
   - **NetBox**: l'aspetto nativo di NetBox, con le immagini frontali e posteriori dei tipi di dispositivo e
     blocchi colorati secondo il ruolo per i tipi senza immagini, come nelle elevazioni di NetBox;
@@ -68,10 +68,11 @@ Attivalo in `configuration.py`:
 PLUGINS = ['netbox_rk']
 ```
 
-Poi raccogli i file statici e riavvia NetBox:
+Poi crea la tabella del plugin, raccogli i file statici e riavvia NetBox:
 
 ```bash
 cd /opt/netbox/netbox
+python manage.py migrate
 python manage.py collectstatic --no-input
 sudo systemctl restart netbox netbox-rq
 ```
@@ -95,9 +96,25 @@ Il disegno si sceglie dal **ruolo** del dispositivo (e dal modello), poi dai suo
 Le interfacce in rame diventano porte RJ45, quelle ottiche gabbie SFP; le interfacce virtuali, LAG e
 wireless non vengono disegnate. La marca si ricava dal nome del produttore.
 
-## Configurazione
+## Impostazioni dal web
 
-Tutte le impostazioni sono facoltative:
+Tutto si imposta dall'interfaccia web di NetBox, senza toccare `configuration.py`:
+
+- **Ogni utente**: *Preferenze → Plugin* (grafica, altezza dell'unità rack, etichette, frontale nella pagina
+  del dispositivo). Anche le scelte fatte nella vista (pulsanti della grafica, zoom, etichette) vengono salvate lì.
+- **Predefinite per tutti**: *Plugin → NetBox RK → Impostazioni*, per chi ha il permesso
+  `netbox_rk.view_settings` (per vederle) e `netbox_rk.change_settings` (per modificarle); i superutenti li hanno
+  entrambi. Qui si impostano anche il disegno per ruolo o modello e le profondità per la vista 3D.
+
+Ordine di precedenza: le preferenze dell'utente, poi la pagina Impostazioni, poi `PLUGINS_CONFIG` in `configuration.py`.
+
+Nella barra della vista ci sono i collegamenti a entrambe le pagine.
+
+![Pagina delle impostazioni](docs/img/settings.png)
+
+## File di configurazione
+
+Tutte le impostazioni sono facoltative e si possono sovrascrivere dal web come descritto sopra:
 
 ```python
 PLUGINS_CONFIG = {

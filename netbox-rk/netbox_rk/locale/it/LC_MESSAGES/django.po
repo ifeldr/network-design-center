@@ -104,6 +104,122 @@ msgstr "Grafica"
 msgid "Mixed"
 msgstr "Mista"
 
+msgid "My preferences"
+msgstr "Le mie preferenze"
+
+msgid "Defaults for everyone"
+msgstr "Predefinite per tutti"
+
+msgid "Rack graphics"
+msgstr "Grafica degli armadi"
+
+msgid "Default"
+msgstr "Predefinita"
+
+msgid ""
+"How devices are drawn in the rack view, the rack room and the device front "
+"panel"
+msgstr ""
+"Come vengono disegnati gli apparati nella vista armadio, nella sala armadi e"
+" nel frontale del dispositivo"
+
+msgid "Rack unit height"
+msgstr "Altezza dell'unità rack"
+
+msgid "Zoom of the rack view"
+msgstr "Zoom della vista armadio"
+
+msgid "Device labels in the rack view"
+msgstr "Etichette degli apparati nella vista armadio"
+
+msgid "Front panel on device pages"
+msgstr "Frontale nella pagina del dispositivo"
+
+msgid "Shown"
+msgstr "Visibile"
+
+msgid "Hidden"
+msgstr "Nascosto"
+
+msgid "Rack unit height (px)"
+msgstr "Altezza dell'unità rack (px)"
+
+msgid "Drawings by role or model"
+msgstr "Disegni per ruolo o modello"
+
+msgid "Depths by drawing (mm)"
+msgstr "Profondità per disegno (mm)"
+
+msgid "NetBox RK settings"
+msgstr "Impostazioni di NetBox RK"
+
+msgid "Configuration file default"
+msgstr "Quella del file di configurazione"
+
+msgid ""
+"Default for every user; each user can choose another one in their "
+"preferences or in the view"
+msgstr ""
+"Predefinita per tutti gli utenti; ognuno può sceglierne un'altra nelle "
+"preferenze o nella vista"
+
+msgid ""
+"One per line: role slug, role name or device type model = drawing. Drawings:"
+" %(k)s"
+msgstr ""
+"Una per riga: slug o nome del ruolo, oppure modello del tipo di dispositivo "
+"= disegno. Disegni: %(k)s"
+
+msgid "One per line, for the 3D view: drawing = millimetres, e.g. srv = 700"
+msgstr ""
+"Una per riga, per la vista 3D: disegno = millimetri, ad esempio srv = 700"
+
+msgid "Line %(n)s is not valid: %(line)s"
+msgstr "La riga %(n)s non è valida: %(line)s"
+
+msgid "Unknown drawing: %(k)s"
+msgstr "Disegno sconosciuto: %(k)s"
+
+msgid "Settings saved"
+msgstr "Impostazioni salvate"
+
+msgid "Defaults for every user"
+msgstr "Predefinite per tutti gli utenti"
+
+msgid "You can view these settings but not change them."
+msgstr "Puoi vedere queste impostazioni ma non modificarle."
+
+msgid "Save"
+msgstr "Salva"
+
+msgid "Settings in use"
+msgstr "Impostazioni in uso"
+
+msgid "Default graphics"
+msgstr "Grafica predefinita"
+
+msgid "Default rack unit height"
+msgstr "Altezza predefinita dell'unità rack"
+
+msgid "Your graphics"
+msgstr "La tua grafica"
+
+msgid "Your rack unit height"
+msgstr "La tua altezza dell'unità rack"
+
+msgid ""
+"Order of precedence: each user's preferences, then this page, then "
+"<code>PLUGINS_CONFIG['netbox_rk']</code> in <code>configuration.py</code>."
+msgstr ""
+"Ordine di precedenza: le preferenze di ogni utente, poi questa pagina, poi "
+"<code>PLUGINS_CONFIG['netbox_rk']</code> in <code>configuration.py</code>."
+
+msgid "Change your own preferences"
+msgstr "Cambia le tue preferenze"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
 msgid "NetBox graphics: device type images and role colours"
 msgstr ""
 "Grafica di NetBox: immagini dei tipi di dispositivo e colori dei ruoli"

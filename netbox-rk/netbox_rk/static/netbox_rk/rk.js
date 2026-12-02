@@ -13,9 +13,18 @@
   const DEVS = new Map();    // id → apparato
   const VF = ['ubiquiti', 'mikrotik', 'aruba', 'zte', 'hpe', 'synology', 'dell', 'cisco', 'ruckus'];
   const ACTIVE = ['sw', 'fw', 'router', 'hub', 'gen'];
-  const STORE = 'ndc-netbox';
-  const pref = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') } catch (_) { return {} } };
-  const savePref = o => { try { localStorage.setItem(STORE, JSON.stringify({ ...pref(), ...o })) } catch (_) { } };
+  // preferenze dell'utente: arrivano dal server e si salvano nelle sue preferenze NetBox
+  let PREF = {}, SAVE = '', timer = null, pending = {};
+  const pref = () => PREF;
+  const savePref = o => {
+    Object.assign(PREF, o); Object.assign(pending, o);
+    if (!SAVE) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const body = JSON.stringify(pending); pending = {};
+      fetch(SAVE, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': window.CSRF_TOKEN || '' }, body }).catch(() => { });
+    }, 400);
+  };
 
   /* ---------------- porte ---------------- */
   function portI(p, dev, idx, list, cls, color) {
@@ -220,15 +229,20 @@
   });
 
   /* ---------------- viste ---------------- */
+  function linksHtml(data) {
+    const l = data.links || {};
+    return (l.prefs ? `<a class="small me-3" href="${esc(l.prefs)}">${esc(t('My preferences'))}</a>` : '')
+      + (l.settings ? `<a class="small me-3" href="${esc(l.settings)}">${esc(t('Defaults for everyone'))}</a>` : '');
+  }
   function rackView(root, data) {
     const R = data.racks[0]; const p = pref();
-    const st = { side: 'front', uh: p.uh || data.uh || 26, legend: p.legend !== false, mode: '2d', style: STYLES.includes(p.style) ? p.style : (data.style || 'ndc') };
+    const st = { side: 'front', uh: p.uh || 26, legend: p.labels !== false, mode: '2d', style: STYLES.includes(p.style) ? p.style : 'ndc' };
     root.innerHTML = `<div class="ndc-bar">
       <div class="btn-group" role="group"><button type="button" class="btn btn-sm btn-outline-primary" data-v="front">${esc(t('Front'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="rear">${esc(t('Rear'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="3d">3D</button></div>
       <label class="small text-secondary ms-2 ndc-z">${esc(t('Zoom'))} <input type="range" min="14" max="44" step="1" value="${st.uh}" data-z></label>
       ${styleBar(st.style)}
       <label class="form-check form-check-inline small mb-0 ms-2 ndc-l"><input class="form-check-input" type="checkbox" data-l ${st.legend ? 'checked' : ''}> <span class="form-check-label">${esc(t('Labels'))}</span></label>
-      <span class="grow"></span>
+      <span class="grow"></span>${linksHtml(data)}
       <span class="ndc-key"><span><i class="lk"></i>${esc(t('connected'))}</span><span><i></i>${esc(t('free'))}</span><span><i style="background:repeating-linear-gradient(135deg,rgba(232,162,0,.6) 0 3px,transparent 3px 6px);border:1px dashed #e8a200"></i>${esc(t('reserved'))}</span></span>
     </div><div class="ndc-stage"></div>`;
     const stage = root.querySelector('.ndc-stage');
@@ -247,14 +261,14 @@
     });
     root.addEventListener('input', e => { if (e.target.matches('[data-z]')) { st.uh = +e.target.value; savePref({ uh: st.uh }); draw() } });
     root.addEventListener('change', e => {
-      if (e.target.matches('[data-l]')) { st.legend = e.target.checked; savePref({ legend: st.legend }); draw() }
+      if (e.target.matches('[data-l]')) { st.legend = e.target.checked; savePref({ labels: st.legend }); draw() }
     });
     draw();
   }
   function roomView(root, data) {
-    const p = pref(); const st = { side: 'front', uh: p.uhRoom || data.uh || 14, style: STYLES.includes(p.style) ? p.style : (data.style || 'ndc') };
+    const p = pref(); const st = { side: 'front', uh: p.uhRoom || 14, style: STYLES.includes(p.style) ? p.style : 'ndc' };
     root.innerHTML = `<div class="ndc-bar"><div class="btn-group" role="group"><button type="button" class="btn btn-sm btn-outline-primary" data-v="front">${esc(t('Front'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="rear">${esc(t('Rear'))}</button></div>
-      <label class="small text-secondary ms-2">${esc(t('Zoom'))} <input type="range" min="8" max="30" step="1" value="${st.uh}" data-z></label>${styleBar(st.style)}<span class="grow"></span>
+      <label class="small text-secondary ms-2">${esc(t('Zoom'))} <input type="range" min="8" max="30" step="1" value="${st.uh}" data-z></label>${styleBar(st.style)}<span class="grow"></span>${linksHtml(data)}
       <span class="ndc-key"><span><i class="lk"></i>${esc(t('connected'))}</span><span><i></i>${esc(t('free'))}</span></span></div><div class="ndc-stage nolegend"></div>`;
     const stage = root.querySelector('.ndc-stage');
     const draw = () => {
@@ -272,7 +286,7 @@
   }
   function deviceView(root, data) {
     const it = data.item; DEVS.set(String(it.id), it); const uh = data.uh || 40;
-    const p = pref(); const style = STYLES.includes(p.style) ? p.style : (data.style || 'ndc');
+    const p = pref(); const style = STYLES.includes(p.style) ? p.style : 'ndc';
     const f = styled(it, 'front', style);
     const all = [...(it.rj || []), ...(it.sfp || []), ...(it.fp || [])];
     const rear = it.rp && it.rp.length ? styled(it, 'rear', style) : null;
@@ -286,6 +300,7 @@
     if (root.dataset.ready) return; root.dataset.ready = 1;
     const data = JSON.parse(document.getElementById(root.dataset.src).textContent);
     try { T = { ...T, ...JSON.parse(document.getElementById(root.dataset.i18n).textContent) } } catch (_) { }
+    PREF = { ...(data.prefs || {}) }; SAVE = data.save || '';
     root.dataset.mode = data.mode;
     if (data.mode === 'rack') rackView(root, data); else if (data.mode === 'room') roomView(root, data); else deviceView(root, data);
   }

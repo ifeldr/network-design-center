@@ -43,13 +43,46 @@ for url, what in [(f'/dcim/racks/{r.pk}/rk/', 'ndc-data'), (f'/dcim/sites/{Site.
     check(f'pagina {url}', resp.status_code == 200 and m and json.loads(m.group(1)) and 'netbox_rk/rk.js' in html, resp.status_code)
 check('immagine servita da NetBox', c.get(srv['fi']).status_code == 200, srv['fi'])
 data = json.loads(re.search(r'<script id="ndc-data" type="application/json">(.*?)</script>', c.get(f'/dcim/racks/{r.pk}/rk/').content.decode(), re.S).group(1))
-check('grafica predefinita passata alla pagina', data.get('style') == 'ndc', data.get('style'))
+check('grafica predefinita passata alla pagina', data['prefs']['style'] == 'ndc', data.get('prefs'))
 resp = c.get(f'/dcim/racks/{r.pk}/')
 check('scheda «Rack view» nella pagina dell\'armadio', f'/dcim/racks/{r.pk}/rk/' in resp.content.decode())
+
+# impostazioni dalla pagina web del plugin e preferenze dell'utente
+from netbox_rk.models import Settings
+from netbox_rk.settings import user_prefs
+Settings.objects.all().delete()
+admin = get_user_model().objects.get(username='admin')
+for k in list((admin.config.get('plugins.netbox_rk') or {})):
+    admin.config.clear(f'plugins.netbox_rk.{k}')
+check('pagina delle impostazioni', c.get('/plugins/rk/settings/').status_code == 200)
+resp = c.post('/plugins/rk/settings/', {'style': 'netbox', 'unit_height': '30', 'device_panel': 'true',
+                                        'role_kinds_text': 'switch = hub', 'depths_text': 'srv = 720'})
+st = Settings.objects.get(pk=1)
+check('impostazioni salvate', resp.status_code == 302 and st.style == 'netbox' and st.unit_height == 30
+      and st.role_kinds == {'switch': 'hub'} and st.depths == {'srv': 720}, resp.status_code)
+p2 = rack_payload(r)
+check('impostazioni applicate ai disegni', next(i for i in p2['items'] if i['n'] == 'BA.FA0 SW01')['k'] == 'hub'
+      and next(i for i in p2['items'] if i['n'] == 'BA.FA0 SRV01')['dep'] == 720)
+check('grafica predefinita per tutti', user_prefs(admin)['style'] == 'netbox' and user_prefs(admin)['uh'] == 30)
+bad = c.post('/plugins/rk/settings/', {'style': 'ndc', 'role_kinds_text': 'switch = boh', 'depths_text': ''})
+check('riga non valida rifiutata', bad.status_code == 200 and Settings.objects.get(pk=1).style == 'netbox')
+resp = c.post('/plugins/rk/preferences/', data=json.dumps({'style': 'mixed', 'uh': 22, 'labels': False}), content_type='application/json')
+admin.refresh_from_db()
+check('preferenza salvata dalla vista', resp.status_code == 200 and user_prefs(admin)['style'] == 'mixed'
+      and user_prefs(admin)['uh'] == 22 and user_prefs(admin)['labels'] is False, resp.content[:200])
+html = c.get('/user/preferences/').content.decode()
+check('preferenze del plugin nella pagina Preferenze di NetBox', 'plugins.netbox_rk.style' in html)
+data = json.loads(re.search(r'<script id="ndc-data" type="application/json">(.*?)</script>', c.get(f'/dcim/racks/{r.pk}/rk/').content.decode(), re.S).group(1))
+check('preferenze passate alla vista', data['prefs']['style'] == 'mixed' and data['save'] == '/plugins/rk/preferences/', data.get('prefs'))
+Settings.objects.all().delete()
+for k in list((admin.config.get('plugins.netbox_rk') or {})):
+    admin.config.clear(f'plugins.netbox_rk.{k}')
 
 # un utente senza permessi non vede gli apparati
 u = get_user_model().objects.get_or_create(username='nessuno')[0]
 check('permessi rispettati', len(rack_payload(r, u)['items']) == 0)
+c2 = Client(); c2.force_login(u)
+check('impostazioni vietate senza permesso', c2.get('/plugins/rk/settings/').status_code == 403)
 print(f'{"FALLITO" if fails else "OK"}: {len(fails)} errori')
 if fails:
     raise SystemExit(1)

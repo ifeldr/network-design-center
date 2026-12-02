@@ -1,0 +1,40 @@
+{% extends 'generic/_base.html' %}
+{% load i18n form_helpers %}
+{% block title %}{% trans "NetBox RK settings" %}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-12 col-xl-7">
+    <form method="post" class="card">
+      {% csrf_token %}
+      <h2 class="card-header">{% trans "Defaults for every user" %}</h2>
+      <div class="card-body">
+        {% if not can_change %}<div class="alert alert-info">{% trans "You can view these settings but not change them." %}</div>{% endif %}
+        <fieldset {% if not can_change %}disabled{% endif %}>
+          {% render_field form.style %}
+          {% render_field form.unit_height %}
+          {% render_field form.device_panel %}
+          {% render_field form.role_kinds_text %}
+          {% render_field form.depths_text %}
+        </fieldset>
+      </div>
+      {% if can_change %}<div class="card-footer text-end"><button type="submit" class="btn btn-primary">{% trans "Save" %}</button></div>{% endif %}
+    </form>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card">
+      <h2 class="card-header">{% trans "Settings in use" %}</h2>
+      <table class="table table-hover attr-table">
+        <tr><th scope="row">{% trans "Default graphics" %}</th><td>{{ effective.style }}</td></tr>
+        <tr><th scope="row">{% trans "Default rack unit height" %}</th><td>{{ effective.unit_height }} px</td></tr>
+        <tr><th scope="row">{% trans "Front panel on device pages" %}</th><td>{{ effective.device_panel|yesno }}</td></tr>
+        <tr><th scope="row">{% trans "Your graphics" %}</th><td>{{ mine.style }}</td></tr>
+        <tr><th scope="row">{% trans "Your rack unit height" %}</th><td>{{ mine.uh }} px</td></tr>
+      </table>
+      <div class="card-body small text-secondary">
+        {% blocktrans trimmed %}Order of precedence: each user's preferences, then this page, then <code>PLUGINS_CONFIG['netbox_rk']</code> in <code>configuration.py</code>.{% endblocktrans %}
+        <div class="mt-2"><a href="{% url 'account:preferences' %}">{% trans "Change your own preferences" %}</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

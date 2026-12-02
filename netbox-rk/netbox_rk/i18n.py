@@ -13,6 +13,7 @@ def js_strings():
         'Not mounted in units': _('Not mounted in units'), 'ports connected': _('ports connected'),
         'Click a port to open it': _('Click a port to open it'),
         'Graphics': _('Graphics'), 'Mixed': _('Mixed'),
+        'My preferences': _('My preferences'), 'Defaults for everyone': _('Defaults for everyone'),
         'NetBox graphics: device type images and role colours': _('NetBox graphics: device type images and role colours'),
         'Device type images where available, otherwise Network Design Center': _('Device type images where available, otherwise Network Design Center'),
         'Drag to rotate · wheel to zoom · devices reaching the back in red':

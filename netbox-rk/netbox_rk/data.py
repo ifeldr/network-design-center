@@ -11,13 +11,8 @@ from django.urls import reverse
 from dcim.models import (
     Cable, CableTermination, Device, FrontPort, Interface, PowerOutlet, Rack, RackReservation, RearPort,
 )
-from netbox.plugins import get_plugin_config
-
 from . import kinds as K
-
-
-def cfg(name):
-    return get_plugin_config('netbox_rk', name)
+from .settings import site_settings
 
 
 def _url(name):
@@ -91,14 +86,15 @@ def pk_of(o):
     return o.pk
 
 
-def devices_payload(devices, user=None, peers=True, overrides=None):
+def devices_payload(devices, user=None, peers=True, overrides=None, settings=None):
     """Elenco di apparati con il disegno, le porte e i collegamenti."""
     devices = list(devices)
     if not devices:
         return []
     ids = [d.pk for d in devices]
-    overrides = {k.lower(): v for k, v in (overrides if overrides is not None else (cfg('role_kinds') or {})).items()}
-    depths = {**K.DEPTHS, **(cfg('depths') or {})}
+    st = settings or site_settings()
+    overrides = {k.lower(): v for k, v in (overrides if overrides is not None else (st['role_kinds'] or {})).items()}
+    depths = {**K.DEPTHS, **{k: int(v) for k, v in (st['depths'] or {}).items()}}
 
     def comp(model, fields):
         qs = model.objects.filter(device_id__in=ids)
@@ -198,7 +194,7 @@ def devices_payload(devices, user=None, peers=True, overrides=None):
     return out
 
 
-def rack_payload(rack, user=None, peers=True):
+def rack_payload(rack, user=None, peers=True, settings=None):
     devs = Device.objects.filter(rack=rack).select_related(
         'device_type__manufacturer', 'role', 'primary_ip4', 'primary_ip6')
     if user is not None:
@@ -218,7 +214,7 @@ def rack_payload(rack, user=None, peers=True):
         'site': str(rack.site) if rack.site_id else '', 'loc': str(rack.location) if rack.location_id else '',
         'st': rack.get_status_display(), 'role': str(rack.role) if rack.role_id else '',
         'facility': rack.facility_id or '',
-        'items': devices_payload(mounted, user, peers=peers),
+        'items': devices_payload(mounted, user, peers=peers, settings=settings),
         'zero': [{'n': d.name or str(d), 'u': d.get_absolute_url(), 'r': d.role.name if d.role else ''} for d in zero],
         'res': [{'units': [float(u) for u in r.units], 'd': r.description or '', 'by': str(r.user) if r.user_id else ''}
                 for r in res],
@@ -227,7 +223,8 @@ def rack_payload(rack, user=None, peers=True):
 
 def racks_payload(racks, user=None):
     """Sala: più armadi, senza i nomi dei collegamenti (meno query)."""
-    return [rack_payload(r, user, peers=False) for r in racks]
+    st = site_settings()
+    return [rack_payload(r, user, peers=False, settings=st) for r in racks]
 
 
 def device_payload(device, user=None):

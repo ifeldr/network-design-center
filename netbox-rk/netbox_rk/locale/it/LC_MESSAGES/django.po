@@ -98,6 +98,21 @@ msgstr "porte collegate"
 msgid "Click a port to open it"
 msgstr "Clic su una porta per aprirla"
 
+msgid "Graphics"
+msgstr "Grafica"
+
+msgid "Mixed"
+msgstr "Mista"
+
+msgid "NetBox graphics: device type images and role colours"
+msgstr ""
+"Grafica di NetBox: immagini dei tipi di dispositivo e colori dei ruoli"
+
+msgid "Device type images where available, otherwise Network Design Center"
+msgstr ""
+"Immagini dei tipi di dispositivo dove ci sono, altrimenti Network Design "
+"Center"
+
 msgid "Drag to rotate · wheel to zoom · devices reaching the back in red"
 msgstr ""
 "Trascina per ruotare · rotellina per lo zoom · in rosso gli apparati che "

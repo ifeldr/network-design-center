@@ -25,6 +25,11 @@ alimentazione, cavi, prenotazioni).
   clic su un apparato per aprirlo.
 - Scheda **Sala armadi** su siti e location: tutti gli armadi affiancati, raggruppati per location.
 - Riquadro **Frontale** nella pagina del dispositivo, con le porte e quante sono collegate.
+- **Grafica a scelta** dalla vista, ricordata per ogni utente:
+  - **NDC**: i disegni del simulatore descritti sopra;
+  - **NetBox**: l'aspetto nativo di NetBox, con le immagini frontali e posteriori dei tipi di dispositivo e
+    blocchi colorati secondo il ruolo per i tipi senza immagini, come nelle elevazioni di NetBox;
+  - **Misto**: le immagini dei tipi di dispositivo dove le hai caricate, il disegno del simulatore per tutto il resto.
 - Riconosce 31 marche (MikroTik, Ubiquiti, HPE/Aruba, Cisco, Fortinet, Synology, Dell, APC…) e disegna
   patch panel, cassetti ottici, passacavi, pannelli ciechi, switch, router, firewall, server, UPS e PDU.
 - Tema chiaro e scuro, italiano e inglese.
@@ -37,6 +42,8 @@ alimentazione, cavi, prenotazioni).
 | Sala armadi | Retro | Tema scuro |
 |---|---|---|
 | ![Sala](docs/img/room.png) | ![Retro](docs/img/rear.png) | ![Scuro](docs/img/rack-dark.png) |
+
+![Grafica di NetBox](docs/img/style-netbox.png)
 
 ## Compatibilità
 
@@ -104,6 +111,9 @@ PLUGINS_CONFIG = {
         'device_panel': True,
         # altezza di un'unità in pixel (ogni utente la cambia con lo zoom)
         'unit_height': 26,
+        # grafica predefinita: 'ndc', 'netbox' (immagini dei tipi di dispositivo e colori dei ruoli) o 'mixed'
+        # (immagini dove ci sono, altrimenti il disegno del simulatore); ogni utente la cambia dalla vista
+        'style': 'ndc',
     },
 }
 ```

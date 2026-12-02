@@ -22,6 +22,11 @@ Nothing to configure and no new database tables: the plugin reads what is alread
   tooltip showing the far end, cable label and status. Click a port to open it, click a device to open it.
 - **Rack room** tab on sites and locations: all the racks side by side, grouped by location.
 - **Front panel** card on the device page, with the ports and how many are connected.
+- **Choose the graphics** from the view, remembered for each user:
+  - **NDC**: the simulator drawings described above;
+  - **NetBox**: NetBox's own look, with the front and rear images of the device types and role-coloured
+    blocks for the types without images, like the native rack elevations;
+  - **Mixed**: device type images where you uploaded them, the simulator drawing for everything else.
 - Faceplates recognise 31 brands (MikroTik, Ubiquiti, HPE/Aruba, Cisco, Fortinet, Synology, Dell, APC…)
   and draw patch panels, fibre cassettes, cable managers, blanking panels, switches, routers, firewalls,
   servers, UPS and PDUs.
@@ -37,6 +42,8 @@ Nothing to configure and no new database tables: the plugin reads what is alread
 | ![Rack room](docs/img/room.png) | ![Rear](docs/img/rear.png) | ![Dark](docs/img/rack-dark.png) |
 
 ![Device front panel](docs/img/device.png)
+
+![NetBox graphics](docs/img/style-netbox.png)
 
 ## Compatibility
 
@@ -104,6 +111,9 @@ PLUGINS_CONFIG = {
         'device_panel': True,
         # height of one rack unit in pixels (each user can change it with the zoom)
         'unit_height': 26,
+        # default graphics: 'ndc', 'netbox' (device type images and role colours) or 'mixed'
+        # (images where available, simulator drawing otherwise); each user can change it from the view
+        'style': 'ndc',
     },
 }
 ```

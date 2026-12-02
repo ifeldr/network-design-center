@@ -147,3 +147,23 @@ for d, ip in [(s1, '10.10.99.2/24'), (s3, '10.10.99.3/24'), (rt, '10.10.99.1/24'
     a, _ = IPAddress.objects.get_or_create(address=ip, defaults={'assigned_object': mg})
     d.primary_ip4 = a; d.save()
 print('ok', Device.objects.count(), Cable.objects.count())
+
+# immagini di un tipo di dispositivo, per provare la grafica di NetBox
+from io import BytesIO
+from PIL import Image, ImageDraw
+from django.core.files.base import ContentFile
+
+
+def picture(h, bg, bays):
+    im = Image.new('RGB', (960, 88 * h), bg); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, 959, 88 * h - 1], outline=(20, 20, 20), width=3)
+    for i in range(bays):
+        d.rectangle([140 + i * 70, 12, 200 + i * 70, 88 * h - 12], outline=(160, 160, 160), width=2, fill=(30, 30, 30))
+    b = BytesIO(); im.save(b, 'PNG'); return ContentFile(b.getvalue())
+
+
+if not srv.front_image:
+    srv.front_image.save('poweredge-r650-front.png', picture(1, (40, 44, 52), 8), save=False)
+    srv.rear_image.save('poweredge-r650-rear.png', picture(1, (60, 60, 60), 0), save=False)
+    srv.save()
+print('immagini ok')

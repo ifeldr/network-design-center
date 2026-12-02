@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 
 class RKConfig(PluginConfig):
@@ -20,6 +20,10 @@ class RKConfig(PluginConfig):
         'device_panel': True,
         # altezza di un'unità in pixel nella vista armadio
         'unit_height': 26,
+        # grafica predefinita degli apparati: 'ndc' (simulatore), 'netbox' (immagini dei tipi di dispositivo
+        # e blocchi colorati per ruolo, come le elevazioni di NetBox) o 'mixed' (immagini dove ci sono,
+        # altrimenti il disegno del simulatore). Ogni utente la può cambiare dalla vista.
+        'style': 'ndc',
     }
 
     def ready(self):

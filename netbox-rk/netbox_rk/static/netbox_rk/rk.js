@@ -83,6 +83,30 @@
     }
   }
 
+  /* ---------------- grafica di NetBox ----------------
+     'ndc': disegno del simulatore; 'netbox': immagini dei tipi di dispositivo e blocchi colorati per ruolo,
+     come le elevazioni di NetBox; 'mixed': immagini dove ci sono, altrimenti il disegno del simulatore. */
+  const STYLES = ['ndc', 'netbox', 'mixed'];
+  function ink(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#000';
+    const n = parseInt(m[1], 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#000' : '#fff';
+  }
+  function styled(it, side = 'front', style = 'ndc') {
+    if (style === 'ndc' || !STYLES.includes(style)) return face(it, side);
+    const img = side === 'front' ? it.fi : it.ri;
+    if (img) return { cls: 'k-img' + (side === 'front' ? '' : ' k-back-side'), html: `<img src="${esc(img)}" alt="${esc(it.n)}" draggable="false" loading="lazy">` };
+    if (style === 'mixed') return face(it, side);
+    const bg = it.rc || '#9e9e9e';
+    return { cls: 'k-nb' + (side === 'front' ? '' : ' k-back-side'), html: `<div class="nb" style="background-color:${esc(bg)};color:${ink(bg)}">${esc(it.n)}</div>` };
+  }
+  function styleBar(cur) {
+    const lab = { ndc: 'NDC', netbox: 'NetBox', mixed: t('Mixed') };
+    const tip = { ndc: 'Network Design Center', netbox: t('NetBox graphics: device type images and role colours'), mixed: t('Device type images where available, otherwise Network Design Center') };
+    return `<span class="small text-secondary ms-2">${esc(t('Graphics'))}</span> <div class="btn-group" role="group" aria-label="${esc(t('Graphics'))}">${STYLES.map(k => `<button type="button" class="btn btn-sm btn-outline-secondary${k === cur ? ' active' : ''}" data-s="${k}" title="${esc(tip[k])}" aria-pressed="${k === cur}">${esc(lab[k])}</button>`).join('')}</div>`;
+  }
+  const markStyle = (root, cur) => root.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('active', b.dataset.s === cur); b.setAttribute('aria-pressed', b.dataset.s === cur) });
+
   /* ---------------- armadio ---------------- */
   function bottomOf(R, pos, h) { return R.desc ? (R.start + R.units - 1 - (pos + h - 1)) : (pos - R.start) }
   function drawn(R, side) {
@@ -100,7 +124,7 @@
     let items = '', leg = '';
     drawn(R, o.side).forEach(([it, side]) => {
       DEVS.set(String(it.id), it);
-      const f = face(it, side); const b = bottomOf(R, it.pos, it.h);
+      const f = styled(it, side, o.style); const b = bottomOf(R, it.pos, it.h);
       const sel = String(o.sel) === String(it.id) ? ' sel' : '';
       items += `<div class="it ${f.cls}${sel}" data-di="${it.id}" data-u="${esc(it.u)}" style="bottom:${b * uh}px;height:${it.h * uh}px">${f.html}</div>`;
       if (o.legend) leg += `<div style="bottom:${b * uh}px;height:${it.h * uh}px"><a href="${esc(it.u)}">${esc(it.n)}</a><em>${esc(side === 'back' ? t('rear side') : side === 'rear' ? t('rear ports') : (it.m || it.r))}</em></div>`;
@@ -129,10 +153,10 @@
       + f3('tp ' + cls, `width:${w}px;height:${d}px;transform-origin:top;transform:rotateX(-90deg)`) + f3('bt ' + cls, `width:${w}px;height:${d}px;top:${h}px;transform-origin:top;transform:rotateX(-90deg)`)
       + f3('lf ' + cls, `width:${d}px;height:${h}px;transform-origin:left;transform:rotateY(90deg)`) + f3('rt ' + cls, `width:${d}px;height:${h}px;left:${w}px;transform-origin:left;transform:rotateY(90deg)`);
   }
-  function scene3d(R) {
+  function scene3d(R, style) {
     const H = R.units * UH3, D = R.depth * MM, OW = FW + 70, OH = H + 60;
     const items = R.items.filter(it => it.pos != null).map(it => {
-      const f = face(it, it.face === 'rear' ? 'back' : 'front'); const h = it.h * UH3; const y = (R.units - bottomOf(R, it.pos, it.h) - it.h) * UH3;
+      const f = styled(it, it.face === 'rear' ? 'back' : 'front', style); const h = it.h * UH3; const y = (R.units - bottomOf(R, it.pos, it.h) - it.h) * UH3;
       const dep = it.fd ? R.depth - 40 : it.dep; const d = Math.max(6, dep * MM); const over = !it.fd && dep > R.depth - 60;
       const z = it.face === 'rear' ? -(D - d) - 14 : -14;
       const tint = it.k === 'blank' ? 'blank' : ['patch', 'fo'].includes(it.k) ? 'pas' : 'att';
@@ -144,9 +168,9 @@
       + f3('lf side', `width:${D}px;height:${OH}px;transform-origin:left;transform:rotateY(90deg)`) + f3('rt side', `width:${D}px;height:${OH}px;left:${OW}px;transform-origin:left;transform:rotateY(90deg)`) + f3('bk frame back', `width:${OW}px;height:${OH}px;transform:translateZ(${-D}px)`)}</div>
       ${posts}${items}<div class="r3-lbl" style="transform:translate3d(0,-34px,0)">${esc(R.n)} · ${R.units} U · ${R.depth} mm</div></div>`;
   }
-  function draw3d(stage, R) {
+  function draw3d(stage, R, style) {
     const H = R.units * UH3 + 60, D = R.depth * MM, W = FW + 70;
-    stage.innerHTML = `<div class="r3" style="--uh:${UH3}px"><div class="r3-cam">${scene3d(R)}</div>
+    stage.innerHTML = `<div class="r3" style="--uh:${UH3}px"><div class="r3-cam">${scene3d(R, style)}</div>
       <div class="r3-ctl"><button type="button" class="btn btn-sm btn-outline-secondary" data-r3v="front">${esc(t('Front'))}</button><button type="button" class="btn btn-sm btn-outline-secondary" data-r3v="side">${esc(t('Side'))}</button><button type="button" class="btn btn-sm btn-outline-secondary" data-r3v="iso">${esc(t('Perspective'))}</button><button type="button" class="btn btn-sm btn-outline-secondary" data-r3v="back">${esc(t('Rear'))}</button>
       <span class="piccola small text-secondary">${esc(t('Drag to rotate · wheel to zoom · devices reaching the back in red'))}</span></div></div>`;
     const r3 = stage.querySelector('.r3'), c = stage.querySelector('.r3-cam');
@@ -198,10 +222,11 @@
   /* ---------------- viste ---------------- */
   function rackView(root, data) {
     const R = data.racks[0]; const p = pref();
-    const st = { side: 'front', uh: p.uh || data.uh || 26, legend: p.legend !== false, mode: '2d' };
+    const st = { side: 'front', uh: p.uh || data.uh || 26, legend: p.legend !== false, mode: '2d', style: STYLES.includes(p.style) ? p.style : (data.style || 'ndc') };
     root.innerHTML = `<div class="ndc-bar">
       <div class="btn-group" role="group"><button type="button" class="btn btn-sm btn-outline-primary" data-v="front">${esc(t('Front'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="rear">${esc(t('Rear'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="3d">3D</button></div>
       <label class="small text-secondary ms-2 ndc-z">${esc(t('Zoom'))} <input type="range" min="14" max="44" step="1" value="${st.uh}" data-z></label>
+      ${styleBar(st.style)}
       <label class="form-check form-check-inline small mb-0 ms-2 ndc-l"><input class="form-check-input" type="checkbox" data-l ${st.legend ? 'checked' : ''}> <span class="form-check-label">${esc(t('Labels'))}</span></label>
       <span class="grow"></span>
       <span class="ndc-key"><span><i class="lk"></i>${esc(t('connected'))}</span><span><i></i>${esc(t('free'))}</span><span><i style="background:repeating-linear-gradient(135deg,rgba(232,162,0,.6) 0 3px,transparent 3px 6px);border:1px dashed #e8a200"></i>${esc(t('reserved'))}</span></span>
@@ -210,38 +235,47 @@
     const draw = () => {
       root.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('active', b.dataset.v === (st.mode === '3d' ? '3d' : st.side)));
       root.querySelector('.ndc-z').hidden = root.querySelector('.ndc-l').hidden = st.mode === '3d';
-      if (st.mode === '3d') { stage.style.setProperty('--r3h', Math.max(560, Math.min(innerHeight - 220, 900)) + 'px'); draw3d(stage, R); return }
+      if (st.mode === '3d') { stage.style.setProperty('--r3h', Math.max(560, Math.min(innerHeight - 220, 900)) + 'px'); draw3d(stage, R, st.style); return }
       stage.classList.toggle('nolegend', !st.legend);
-      stage.innerHTML = rackHtml(R, { side: st.side, uh: st.uh, legend: st.legend, sel: data.device })
+      stage.innerHTML = rackHtml(R, { side: st.side, uh: st.uh, legend: st.legend, sel: data.device, style: st.style })
         + (R.zero.length ? `<div class="zero"><b>${esc(t('Not mounted in units'))}:</b> ${R.zero.map(z => `<a href="${esc(z.u)}">${esc(z.n)}</a>`).join('')}</div>` : '');
       const s = stage.querySelector('.it.sel'); if (s && !draw.done) { draw.done = 1; s.scrollIntoView({ block: 'center' }) }
     };
-    root.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === '3d') st.mode = '3d'; else { st.mode = '2d'; st.side = b.dataset.v } draw() });
+    root.addEventListener('click', e => {
+      const sb = e.target.closest('[data-s]'); if (sb) { st.style = sb.dataset.s; savePref({ style: st.style }); markStyle(root, st.style); draw(); return }
+      const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === '3d') st.mode = '3d'; else { st.mode = '2d'; st.side = b.dataset.v } draw()
+    });
     root.addEventListener('input', e => { if (e.target.matches('[data-z]')) { st.uh = +e.target.value; savePref({ uh: st.uh }); draw() } });
-    root.addEventListener('change', e => { if (e.target.matches('[data-l]')) { st.legend = e.target.checked; savePref({ legend: st.legend }); draw() } });
+    root.addEventListener('change', e => {
+      if (e.target.matches('[data-l]')) { st.legend = e.target.checked; savePref({ legend: st.legend }); draw() }
+    });
     draw();
   }
   function roomView(root, data) {
-    const p = pref(); const st = { side: 'front', uh: p.uhRoom || data.uh || 14 };
+    const p = pref(); const st = { side: 'front', uh: p.uhRoom || data.uh || 14, style: STYLES.includes(p.style) ? p.style : (data.style || 'ndc') };
     root.innerHTML = `<div class="ndc-bar"><div class="btn-group" role="group"><button type="button" class="btn btn-sm btn-outline-primary" data-v="front">${esc(t('Front'))}</button><button type="button" class="btn btn-sm btn-outline-primary" data-v="rear">${esc(t('Rear'))}</button></div>
-      <label class="small text-secondary ms-2">${esc(t('Zoom'))} <input type="range" min="8" max="30" step="1" value="${st.uh}" data-z></label><span class="grow"></span>
+      <label class="small text-secondary ms-2">${esc(t('Zoom'))} <input type="range" min="8" max="30" step="1" value="${st.uh}" data-z></label>${styleBar(st.style)}<span class="grow"></span>
       <span class="ndc-key"><span><i class="lk"></i>${esc(t('connected'))}</span><span><i></i>${esc(t('free'))}</span></span></div><div class="ndc-stage nolegend"></div>`;
     const stage = root.querySelector('.ndc-stage');
     const draw = () => {
       root.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('active', b.dataset.v === st.side));
       if (!data.racks.length) { stage.innerHTML = `<p class="text-secondary">${esc(t('No racks'))}</p>`; return }
       const groups = {}; data.racks.forEach(R => (groups[R.loc || ''] ??= []).push(R));
-      stage.innerHTML = `<div class="room">${Object.entries(groups).map(([g, l]) => `<div class="room-g">${g ? `<h3>${esc(g)}</h3>` : ''}<div class="room-row">${l.map(R => rackHtml(R, { side: st.side, uh: st.uh, legend: false, room: true })).join('')}</div></div>`).join('')}</div>`;
+      stage.innerHTML = `<div class="room">${Object.entries(groups).map(([g, l]) => `<div class="room-g">${g ? `<h3>${esc(g)}</h3>` : ''}<div class="room-row">${l.map(R => rackHtml(R, { side: st.side, uh: st.uh, legend: false, room: true, style: st.style })).join('')}</div></div>`).join('')}</div>`;
     };
-    root.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { st.side = b.dataset.v; draw() } });
+    root.addEventListener('click', e => {
+      const sb = e.target.closest('[data-s]'); if (sb) { st.style = sb.dataset.s; savePref({ style: st.style }); markStyle(root, st.style); draw(); return }
+      const b = e.target.closest('[data-v]'); if (b) { st.side = b.dataset.v; draw() }
+    });
     root.addEventListener('input', e => { if (e.target.matches('[data-z]')) { st.uh = +e.target.value; savePref({ uhRoom: st.uh }); draw() } });
     draw();
   }
   function deviceView(root, data) {
     const it = data.item; DEVS.set(String(it.id), it); const uh = data.uh || 40;
-    const f = face(it, 'front');
+    const p = pref(); const style = STYLES.includes(p.style) ? p.style : (data.style || 'ndc');
+    const f = styled(it, 'front', style);
     const all = [...(it.rj || []), ...(it.sfp || []), ...(it.fp || [])];
-    const rear = it.rp && it.rp.length ? face(it, 'rear') : null;
+    const rear = it.rp && it.rp.length ? styled(it, 'rear', style) : null;
     root.innerHTML = `<div class="solo" style="--uh:${uh}px"><div class="face"><div class="it ${f.cls}" data-di="${it.id}" style="height:${Math.max(1, it.h) * uh}px">${f.html}</div></div>
       ${rear ? `<div class="small text-secondary">${esc(t('Rear ports'))}</div><div class="face"><div class="it ${rear.cls}" data-di="${it.id}" style="height:${Math.max(1, it.h) * uh}px">${rear.html}</div></div>` : ''}
       <div class="solo-sum">${all.length ? `<b>${all.filter(p => p.on).length}</b> / ${all.length} ${esc(t('ports connected'))}` : ''}${it.poe ? ' · PoE' : ''}</div>
@@ -258,5 +292,5 @@
   const boot = () => document.querySelectorAll('.ndc[data-src]').forEach(mount);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   document.addEventListener('htmx:afterSettle', boot);
-  window.NetboxRK = { face, rackHtml, boot };
+  window.NetboxRK = { face, styled, rackHtml, boot };
 })();

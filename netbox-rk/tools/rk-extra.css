@@ -60,3 +60,11 @@
 @media print{.ndc .ndc-bar{display:none}}
 .ndc .bay .legend,.ndc .bay .ulegend{height:auto;margin:0;padding:0;background:none;border:0;float:none;font-size:inherit;line-height:normal;box-shadow:none}
 .ndc .bay .legend{width:260px}
+/* grafica di NetBox: immagini dei tipi di dispositivo e blocchi colorati per ruolo */
+.ndc .it.k-img{background:#15181b;overflow:hidden}
+.ndc .it.k-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;user-select:none}
+.ndc .it.k-nb{background:transparent}
+.ndc .it.k-nb .nb{position:absolute;top:0;bottom:0;left:14px;right:14px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:1px solid rgba(0,0,0,.3);border-radius:2px;font-size:clamp(9px,calc(var(--uh) * .45),15px);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ndc .it.k-back-side img,.ndc .it.k-back-side .nb{opacity:.6}
+.ndc .it.k-nb.k-back-side .nb{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px)}
+.ndc .solo .it.k-nb .nb{left:0;right:0}

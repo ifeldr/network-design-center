@@ -12,6 +12,9 @@ def js_strings():
         'Rear ports': _('Rear ports'), 'shelf': _('shelf'), 'No racks': _('No racks'),
         'Not mounted in units': _('Not mounted in units'), 'ports connected': _('ports connected'),
         'Click a port to open it': _('Click a port to open it'),
+        'Graphics': _('Graphics'), 'Mixed': _('Mixed'),
+        'NetBox graphics: device type images and role colours': _('NetBox graphics: device type images and role colours'),
+        'Device type images where available, otherwise Network Design Center': _('Device type images where available, otherwise Network Design Center'),
         'Drag to rotate · wheel to zoom · devices reaching the back in red':
             _('Drag to rotate · wheel to zoom · devices reaching the back in red'),
     }

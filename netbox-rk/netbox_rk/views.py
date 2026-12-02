@@ -21,7 +21,7 @@ class RackRKView(generic.ObjectView):
 
     def get_extra_context(self, request, instance):
         return {
-            'ndc': {'racks': [rack_payload(instance, request.user)], 'mode': 'rack', 'uh': cfg('unit_height'),
+            'ndc': {'racks': [rack_payload(instance, request.user)], 'mode': 'rack', 'uh': cfg('unit_height'), 'style': cfg('style'),
                     'device': request.GET.get('device')},
             'ndc_i18n': js_strings(),
         }
@@ -35,7 +35,7 @@ class RoomView(generic.ObjectView):
 
     def get_extra_context(self, request, instance):
         racks = _room_racks(request, **{self.room_filter: instance})
-        return {'ndc': {'racks': racks_payload(racks, request.user), 'mode': 'room', 'uh': 14}, 'ndc_i18n': js_strings()}
+        return {'ndc': {'racks': racks_payload(racks, request.user), 'mode': 'room', 'uh': 14, 'style': cfg('style')}, 'ndc_i18n': js_strings()}
 
 
 @register_model_view(Site, name='rk', path='rk')
@@ -50,4 +50,4 @@ class LocationRoomView(RoomView):
 
     def get_extra_context(self, request, instance):
         racks = _room_racks(request, location__in=instance.get_descendants(include_self=True))
-        return {'ndc': {'racks': racks_payload(racks, request.user), 'mode': 'room', 'uh': 14}, 'ndc_i18n': js_strings()}
+        return {'ndc': {'racks': racks_payload(racks, request.user), 'mode': 'room', 'uh': 14, 'style': cfg('style')}, 'ndc_i18n': js_strings()}

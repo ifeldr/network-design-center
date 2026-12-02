@@ -162,6 +162,13 @@ def devices_payload(devices, user=None, peers=True, overrides=None):
             'st': d.get_status_display(), 'sv': d.status,
             'dep': depths.get(kind, 300),
         }
+        for key, field in (('fi', 'front_image'), ('ri', 'rear_image')):
+            img = getattr(dt, field, None) if dt else None
+            if img:
+                try:
+                    item[key] = img.url
+                except ValueError:
+                    pass
         if vk:
             item['v'] = vk
             item['vl'], vc = K.VENDORS[vk]

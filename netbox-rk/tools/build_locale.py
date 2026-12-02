@@ -9,6 +9,9 @@ IT = {
     'rear ports': 'porte posteriori', 'Rear ports': 'Porte posteriori', 'shelf': 'ripiano', 'No racks': 'Nessun armadio',
     'Not mounted in units': 'Non montati nelle unità', 'ports connected': 'porte collegate',
     'Click a port to open it': 'Clic su una porta per aprirla',
+    'Graphics': 'Grafica', 'Mixed': 'Mista',
+    'NetBox graphics: device type images and role colours': 'Grafica di NetBox: immagini dei tipi di dispositivo e colori dei ruoli',
+    'Device type images where available, otherwise Network Design Center': 'Immagini dei tipi di dispositivo dove ci sono, altrimenti Network Design Center',
     'Drag to rotate · wheel to zoom · devices reaching the back in red':
         'Trascina per ruotare · rotellina per lo zoom · in rosso gli apparati che arrivano al fondo',
 }

@@ -1,0 +1,11 @@
+{% extends 'generic/object.html' %}
+{% load i18n %}
+{% block head %}{{ block.super }}{% include 'netbox_rk/inc/assets.html' %}{% endblock %}
+{% block content %}
+  <div class="card">
+    <div class="card-body">
+      {{ ndc|json_script:"ndc-data" }}{{ ndc_i18n|json_script:"ndc-i18n" }}
+      <div class="ndc" data-src="ndc-data" data-i18n="ndc-i18n"><p class="text-secondary">{% trans "Loading…" %}</p></div>
+    </div>
+  </div>
+{% endblock %}

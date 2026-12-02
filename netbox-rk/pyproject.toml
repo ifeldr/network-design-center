@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-rk"
+dynamic = ["version"]
+description = "NetBox plugin: rack, device and rack room views drawn like the Network Design Center simulator"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Lorenzo Garbi" }]
+keywords = ["netbox", "netbox-plugin", "rack", "elevation", "3d", "cabling"]
+classifiers = [
+  "Framework :: Django",
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: System Administrators",
+]
+
+[project.urls]
+Homepage = "https://github.com/ifeldr/network-design-center/tree/main/netbox-rk"
+Simulator = "https://ifeldr.github.io/network-design-center/"
+
+[tool.setuptools.dynamic]
+version = { attr = "netbox_rk.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["netbox_rk*"]
+
+[tool.setuptools.package-data]
+netbox_rk = ["templates/**/*", "static/**/*", "locale/**/*"]

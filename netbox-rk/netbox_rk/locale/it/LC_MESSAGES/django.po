@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: netbox-rk\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Rack view"
+msgstr "Vista armadio"
+
+msgid "Rack room"
+msgstr "Sala armadi"
+
+msgid "Loading…"
+msgstr "Caricamento…"
+
+msgid "Front panel"
+msgstr "Frontale"
+
+msgid "Front"
+msgstr "Fronte"
+
+msgid "Rear"
+msgstr "Retro"
+
+msgid "Side"
+msgstr "Laterale"
+
+msgid "Perspective"
+msgstr "Prospettiva"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Labels"
+msgstr "Etichette"
+
+msgid "connected"
+msgstr "collegata"
+
+msgid "free"
+msgstr "libera"
+
+msgid "reserved"
+msgstr "prenotata"
+
+msgid "Reserved"
+msgstr "Prenotato"
+
+msgid "Connected"
+msgstr "Collegata"
+
+msgid "Free"
+msgstr "Libera"
+
+msgid "Disabled"
+msgstr "Disattivata"
+
+msgid "planned"
+msgstr "pianificato"
+
+msgid "Ports"
+msgstr "Porte"
+
+msgid "front"
+msgstr "fronte"
+
+msgid "rear"
+msgstr "retro"
+
+msgid "full depth"
+msgstr "profondità piena"
+
+msgid "rear side"
+msgstr "lato posteriore"
+
+msgid "rear ports"
+msgstr "porte posteriori"
+
+msgid "Rear ports"
+msgstr "Porte posteriori"
+
+msgid "shelf"
+msgstr "ripiano"
+
+msgid "No racks"
+msgstr "Nessun armadio"
+
+msgid "Not mounted in units"
+msgstr "Non montati nelle unità"
+
+msgid "ports connected"
+msgstr "porte collegate"
+
+msgid "Click a port to open it"
+msgstr "Clic su una porta per aprirla"
+
+msgid "Drag to rotate · wheel to zoom · devices reaching the back in red"
+msgstr ""
+"Trascina per ruotare · rotellina per lo zoom · in rosso gli apparati che "
+"arrivano al fondo"

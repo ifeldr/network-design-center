@@ -1,0 +1,63 @@
+name: NetBox RK
+on:
+  push:
+    paths: ['netbox-rk/**', 'assets/rack-designer/rack-designer.css', '.github/workflows/netbox-rk.yml']
+  pull_request:
+    paths: ['netbox-rk/**']
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m unittest discover tests -v
+        working-directory: netbox-rk
+      - name: Stylesheet in sync with the simulator
+        working-directory: netbox-rk
+        run: |
+          python tools/build_css.py ../assets/rack-designer/rack-designer.css tools/rk-extra.css > /tmp/rk.css
+          diff -q /tmp/rk.css netbox_rk/static/netbox_rk/rk.css
+  netbox:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        netbox: ['v4.7.6']
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: netbox, POSTGRES_PASSWORD: netbox, POSTGRES_DB: netbox }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - uses: actions/checkout@v4
+        with: { repository: netbox-community/netbox, ref: '${{ matrix.netbox }}', path: netbox }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install
+        run: |
+          pip install -r netbox/requirements.txt
+          pip install -e repo/netbox-rk
+      - name: Configure
+        run: |
+          cat > netbox/netbox/netbox/configuration.py <<'CFG'
+          ALLOWED_HOSTS = ['*']
+          DATABASE = {'NAME': 'netbox', 'USER': 'netbox', 'PASSWORD': 'netbox', 'HOST': 'localhost', 'PORT': ''}
+          REDIS = {'tasks': {'HOST': 'localhost', 'PORT': 6379, 'DATABASE': 0, 'SSL': False}, 'caching': {'HOST': 'localhost', 'PORT': 6379, 'DATABASE': 1, 'SSL': False}}
+          SECRET_KEY = 'test-secret-key-for-ci-only-0123456789abcdefghijklmnopqrstuvwxyz'
+          API_TOKEN_PEPPERS = {1: 'ci-pepper-0123456789abcdefghijklmnopqrstuvwxyz0123456789'}
+          PLUGINS = ['netbox_rk']
+          CFG
+      - name: Migrate and seed
+        working-directory: netbox/netbox
+        run: |
+          python manage.py migrate -v0
+          python manage.py shell -c "exec(open('../../repo/netbox-rk/tools/seed_demo.py').read())"
+      - name: Smoke test
+        working-directory: netbox/netbox
+        run: python manage.py shell -c "exec(open('../../repo/netbox-rk/tests/netbox_smoke.py').read())"

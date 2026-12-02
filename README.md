@@ -279,6 +279,9 @@ Token e indirizzi restano solo nel browser (localStorage) e non entrano mai nel 
 nei file esportati. Servono un token NetBox con permessi di scrittura su DCIM e un token Snipe-IT di un
 utente che può creare asset, modelli e location.
 
+Per vedere gli armadi di NetBox con la stessa grafica del simulatore (fronte, retro, 3D, sala armadi e
+frontale dei dispositivi) c'è il plugin **[NetBox RK](netbox-rk/README.it.md)** nella cartella `netbox-rk`.
+
 ## Progetti, versioni e ricerca
 
 - **I miei progetti** (icona della cartella accanto al nome, o menu ⋯): più progetti nel browser, con apri,

@@ -1,0 +1,8 @@
+{% load i18n %}{% include 'netbox_rk/inc/assets.html' %}
+<div class="card">
+  <h2 class="card-header">{% trans "Front panel" %}</h2>
+  <div class="card-body">
+    {{ ndc|json_script:"ndc-dev-data" }}{{ ndc_i18n|json_script:"ndc-dev-i18n" }}
+    <div class="ndc" data-src="ndc-dev-data" data-i18n="ndc-dev-i18n"></div>
+  </div>
+</div>
